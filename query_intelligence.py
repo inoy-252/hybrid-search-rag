@@ -19,9 +19,15 @@ class QueryIntelligence:
                 )
                 return response.text.strip() if response.text else ""
             except Exception as e:
-                if "429" in str(e) and attempt < max_retries - 1:
-                    print(" Rate limit reached (429). Pausing 25s before retry...")
-                    time.sleep(25)
+                error_msg = str(e)
+                if (
+                    "429" in error_msg or "503" in error_msg
+                ) and attempt < max_retries - 1:
+                    wait_time = 25 if "429" in error_msg else 10
+                    print(
+                        f" Pausing {wait_time}s before retry (Attempt {attempt + 1}/{max_retries})..."
+                    )
+                    time.sleep(wait_time)
                 else:
                     raise
         return ""
